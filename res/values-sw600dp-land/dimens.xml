@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 codfx
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+
+<!-- Landscape on a large screen (tablet): a tall header with the frequency centred in a big font
+     instead of the phone layout's thin bar -->
+<resources>
+    <dimen name="fm_main_header_small">296dp</dimen>
+    <dimen name="fm_main_header_big">296dp</dimen>
+    <dimen name="fm_frequency_text_size_tablet_land">96dp</dimen>
+    <bool name="fm_tablet_landscape_header">true</bool>
+</resources>

@@ -36,6 +36,7 @@ import android.util.AttributeSet;
 import android.util.DisplayMetrics;
 import android.view.Display;
 import android.view.DisplayInfo;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -1115,6 +1116,9 @@ public class FmScroller extends FrameLayout {
 
         private final boolean mIsLandscape;
 
+        // Landscape on a large screen: a tall header with the frequency centred in a big font
+        private final boolean mIsTabletLandscape;
+
         private FirstRangeAdjuster mFirstRangeAdjuster;
 
         private SecondRangeAdjuster mSecondRangeAdjusterr;
@@ -1144,9 +1148,70 @@ public class FmScroller extends FrameLayout {
             mControlView.setMinimumWidth(mIsLandscape ? mDisplayMetrics.heightPixels
                     : mDisplayMetrics.widthPixels);
             mDefaultFrequencyTypeface = mFrequencyText.getTypeface();
+            mIsTabletLandscape = mIsLandscape && res.getBoolean(R.bool.fm_tablet_landscape_header);
+            if (mIsTabletLandscape) {
+                initTabletLandscape(res);
+            }
+        }
+
+        /** Centre the header texts horizontally and give them their fixed sizes. */
+        private void initTabletLandscape(Resources res) {
+            int side = (int) (16 * mDensity);
+            for (TextView v : new TextView[] {
+                    mFmDescriptionText, mFrequencyText, mStationNameText, mStationRdsText }) {
+                ViewGroup.LayoutParams lp = v.getLayoutParams();
+                lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                v.setLayoutParams(lp);
+                v.setGravity(Gravity.CENTER_HORIZONTAL);
+                v.setPadding(side, v.getPaddingTop(), side, v.getPaddingBottom());
+            }
+            mFmDescriptionText.setTextSize(
+                    res.getDimension(R.dimen.fm_description_text_size) / mDensity);
+            mFmDescriptionText.setTextColor(res.getColor(R.color.text_fm_color));
+            mFmDescriptionText.setAlpha(1.0f);
+            mFrequencyText.setTextSize(
+                    res.getDimension(R.dimen.fm_frequency_text_size_tablet_land) / mDensity);
+            mStationNameText.setTextSize(
+                    res.getDimension(R.dimen.fm_station_name_text_size_start) / mDensity);
+        }
+
+        /**
+         * Tablet landscape: the control buttons sit along the bottom of the header, "FM", the
+         * frequency, the station name and RDS text are centred in the space above them.
+         */
+        private void layoutTabletLandscape() {
+            Resources res = mContext.getResources();
+            int height = getHeaderHeight();
+            float buttonSize = res.getDimension(R.dimen.fm_rl_imgbtn_size);
+            float controlsTop = height - buttonSize - 24 * mDensity;
+            float block = mFmDescriptionText.getLineHeight() + mFrequencyText.getLineHeight()
+                    + mStationNameText.getLineHeight() + mStationRdsText.getLineHeight();
+            float top = Math.max(0, (controlsTop - block) / 2);
+            top = setNewPadding(mFmDescriptionText, top, mFmDescriptionText.getLineHeight());
+            top = setNewPadding(mFrequencyText, top, mFrequencyText.getLineHeight());
+            top = setNewPadding(mStationNameText, top, mStationNameText.getLineHeight());
+            setNewPadding(mStationRdsText, top, mStationRdsText.getLineHeight());
+            setNewPadding(mControlView, controlsTop);
+            // The play/stop button straddles the bottom edge of the header, but stays on screen
+            // while the header fills the screen (no favorites)
+            float playHeight = res.getDimension(R.dimen.play_button_height);
+            float playTop = height - playHeight / 2;
+            int fullHeight = getHeight() > 0 ? getHeight() : mFullHeight;
+            playTop = Math.min(playTop, fullHeight - playHeight - 16 * mDensity);
+            setNewPadding(mPlayButtonView, playTop);
+        }
+
+        private float setNewPadding(TextView current, float newMargin, float lineHeight) {
+            current.setPadding(current.getPaddingLeft(), (int) newMargin,
+                    current.getPaddingRight(), current.getPaddingBottom());
+            return newMargin + lineHeight;
         }
 
         public void handleScroll() {
+            if (mIsTabletLandscape) {
+                layoutTabletLandscape();
+                return;
+            }
             int height = getHeaderHeight();
             if (mIsLandscape || height > mFirstTargetHeight) {
                 mFirstRangeAdjuster.handleScroll();
