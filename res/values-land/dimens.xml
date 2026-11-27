@@ -38,6 +38,8 @@
     <dimen name="fm_control_buttons_margin_top_first_target">8dp</dimen>
 
     <dimen name="fm_main_header_small">128dp</dimen>
+    <!-- The play/stop button sits at the right end of the header bar in landscape: keep the control row clear of it -->
+    <dimen name="fm_rl_imgbtnpart_margin_right">88dp</dimen>
     <dimen name="fm_main_header_big">128dp</dimen>
 
     <!-- recording page -->
