@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 codfx
+
+     SPDX-License-Identifier: Apache-2.0
+-->
+
+<resources>
+    <!-- Large screen (tablet), portrait: centre "FM", the frequency and the station name -->
+    <bool name="fm_centre_header_text">true</bool>
+</resources>

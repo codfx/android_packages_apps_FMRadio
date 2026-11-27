@@ -1150,12 +1150,15 @@ public class FmScroller extends FrameLayout {
             mDefaultFrequencyTypeface = mFrequencyText.getTypeface();
             mIsTabletLandscape = mIsLandscape && res.getBoolean(R.bool.fm_tablet_landscape_header);
             if (mIsTabletLandscape) {
+                centreHeaderTexts();
                 initTabletLandscape(res);
+            } else if (!mIsLandscape && res.getBoolean(R.bool.fm_centre_header_text)) {
+                centreHeaderTexts();
             }
         }
 
-        /** Centre the header texts horizontally and give them their fixed sizes. */
-        private void initTabletLandscape(Resources res) {
+        /** Centre "FM", the frequency, the station name and RDS text horizontally. */
+        private void centreHeaderTexts() {
             int side = (int) (16 * mDensity);
             for (TextView v : new TextView[] {
                     mFmDescriptionText, mFrequencyText, mStationNameText, mStationRdsText }) {
@@ -1165,6 +1168,10 @@ public class FmScroller extends FrameLayout {
                 v.setGravity(Gravity.CENTER_HORIZONTAL);
                 v.setPadding(side, v.getPaddingTop(), side, v.getPaddingBottom());
             }
+        }
+
+        /** Fixed text sizes for the tablet landscape header. */
+        private void initTabletLandscape(Resources res) {
             mFmDescriptionText.setTextSize(
                     res.getDimension(R.dimen.fm_description_text_size) / mDensity);
             mFmDescriptionText.setTextColor(res.getColor(R.color.text_fm_color));

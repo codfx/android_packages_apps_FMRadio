@@ -8,5 +8,7 @@
 <resources>
     <!-- Landscape on a large screen: tall header with a big centred frequency (see values-sw600dp-land) -->
     <bool name="fm_tablet_landscape_header">false</bool>
+    <!-- Large screen, portrait: header texts centred horizontally (see values-sw600dp) -->
+    <bool name="fm_centre_header_text">false</bool>
     <dimen name="fm_frequency_text_size_tablet_land">96dp</dimen>
 </resources>
