@@ -182,7 +182,8 @@ public class FmRecordActivity extends Activity implements
 
             Bitmap largeIcon = FmUtils.createNotificationLargeIcon(mContext,
                     FmUtils.formatStation(mCurrentStation));
-            mNotificationBuilder = new Builder(this)
+            FmService.createNotificationChannel(this);
+            mNotificationBuilder = new Builder(this, FmService.NOTIFICATION_CHANNEL_ID)
                     .setContentText(getText(R.string.record_notification_message))
                     .setShowWhen(false)
                     .setAutoCancel(true)

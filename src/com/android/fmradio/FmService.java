@@ -19,6 +19,8 @@ package com.android.fmradio;
 import android.app.ActivityManager;
 import android.app.Notification;
 import android.app.Notification.BigTextStyle;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.bluetooth.BluetoothAdapter;
@@ -99,6 +101,21 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
 
     // Notification id
     private static final int NOTIFICATION_ID = 1;
+    // Android 8+ rejects a foreground-service notification without a channel (the service crashed
+    // with CannotPostForegroundServiceNotificationException on start).
+    static final String NOTIFICATION_CHANNEL_ID = "fm_radio";
+
+    /** Creates the notification channel used for playback and recording (idempotent). */
+    static void createNotificationChannel(Context context) {
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm != null && nm.getNotificationChannel(NOTIFICATION_CHANNEL_ID) == null) {
+            NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID,
+                    context.getString(R.string.notification_channel_name),
+                    NotificationManager.IMPORTANCE_LOW);
+            channel.setShowBadge(false);
+            nm.createNotificationChannel(channel);
+        }
+    }
 
     // ignore audio data
     private static final int AUDIO_FRAMES_TO_IGNORE_COUNT = 3;
@@ -1279,6 +1296,7 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
     public void onCreate() {
         super.onCreate();
         mContext = getApplicationContext();
+        createNotificationChannel(mContext);
         mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mActivityManager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
         PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -1821,7 +1839,7 @@ public class FmService extends Service implements FmRecorder.OnRecorderStateChan
         PendingIntent pAIntent = PendingIntent.getActivity(mContext, 0, aIntent, 0);
 
         if (null == mNotificationBuilder) {
-            mNotificationBuilder = new Notification.Builder(mContext);
+            mNotificationBuilder = new Notification.Builder(mContext, NOTIFICATION_CHANNEL_ID);
             mNotificationBuilder.setSmallIcon(R.mipmap.ic_launcher);
             mNotificationBuilder.setShowWhen(false);
             mNotificationBuilder.setAutoCancel(true);
